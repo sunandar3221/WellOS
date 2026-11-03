@@ -71,6 +71,7 @@ sudo
 arch-install-scripts
 efibootmgr
 grub
+btrfs-progs
 dosfstools
 e2fsprogs
 ntfs-3g

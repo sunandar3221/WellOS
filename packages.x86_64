@@ -53,7 +53,7 @@ xf86-video-nouveau
 xorg-server
 xorg-xinit
 wayland
-xwayland
+xorg-xwayland
 
 # ==========================================
 # Networking, Bluetooth & System Management
@@ -75,7 +75,7 @@ ntfs-3g
 parted
 gparted
 smartmontools
-p7zip
+7zip
 zstd
 rsync
 git
@@ -95,7 +95,7 @@ sddm
 sddm-kcm
 dolphin
 konsole
-kwrite
+kate
 spectacle
 ark
 plasma-systemmonitor

@@ -1,4 +1,17 @@
 # ==========================================
+# Archiso Live Boot & Core Tools
+# ==========================================
+archiso
+mkinitcpio-archiso
+syslinux
+memtest86+
+memtest86+-efi
+edk2-shell
+mtools
+squashfs-tools
+erofs-utils
+
+# ==========================================
 # WellOS Base System & Kernel
 # ==========================================
 base
@@ -104,7 +117,9 @@ cpupower
 # ==========================================
 # Calamares Installer & Dependencies
 # ==========================================
-calamares
+cachyos-calamares
+ckbcomp
+kpmcore
 kconfig
 kcoreaddons
 kservice

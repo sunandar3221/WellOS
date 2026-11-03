@@ -4,10 +4,26 @@
 
 ---
 
+## 📸 Screenshots
+
+### 1. Calamares Graphical Installer
+Tampilan installer visual Calamares ber-branding WellOS untuk memudahkan partisi, pemilihan user, dan proses instalasi sistem:
+
+![Calamares Installer](docs/screenshots/calamares-installer.png)
+
+---
+
+### 2. Desktop Siap Pakai (Pas Selesai Install)
+Lingkungan desktop KDE Plasma 6 setelah selesai diinstall, lengkap dengan Fastfetch WellOS ASCII, driver hardware, audio PipeWire latensi rendah, CPU Performance governor, dan Wine gaming environment:
+
+![WellOS Desktop Fastfetch](docs/screenshots/desktop-installed.png)
+
+---
+
 ## 🚀 Fitur Utama WellOS
 
 1. **Pre-configured Audio System (Anti-Bug ES8336):**
-   - Terintegrasi daemon watchdog [`audio-guardian`](usr/local/bin/audio-guardian) untuk mencegah suara hilang setelah boot/CSE timeout.
+   - Terintegrasi daemon watchdog [`audio-guardian`](airootfs/usr/local/bin/audio-guardian) untuk mencegah suara hilang setelah boot/CSE timeout.
    - Buffer suara PipeWire dikunci pada 1024 sampel (48 kHz) untuk latensi rendah tanpa beban CPU.
    - Idle suspension WirePlumber dinonaktifkan otomatis.
 
@@ -25,7 +41,7 @@
 
 4. **Tampilan & Identitas Eksklusif:**
    - Lingkungan desktop **KDE Plasma 6** dengan tema gelap bersih, akselerasi mulus, dan tearing aktif untuk zero display lag.
-   - **Custom Fastfetch ASCII Art:** Menampilkan logo dan identitas **WellOS** saat membuka terminal.
+   - **Custom Fastfetch ASCII Art:** Menampilkan logo dan identitas **WellOS Linux** saat membuka terminal.
    - `/etc/os-release` dan identitas distro berbasis WellOS Linux.
 
 5. **Installer Grafis Calamares:**
@@ -41,16 +57,20 @@ Distro ini telah dikonfigurasi untuk di-build secara otomatis di cloud menggunak
 2. Masuk ke folder projek dan lakukan git push:
    ```bash
    cd ~/WellOS
-   git init
    git add .
-   git commit -m "Inisialisasi WellOS Linux distro"
+   git commit -m "Update WellOS: Fix ASCII art and add release screenshots"
    git branch -M main
    git remote add origin https://github.com/USERNAME_ANDA/WellOS.git
    git push -u origin main
    ```
-3. Buka tab **Actions** di repositori GitHub Anda.
-4. Workflow **Build WellOS ISO** akan otomatis berjalan membangun file ISO menggunakan container resmi `archiso`.
-5. Setelah build selesai (~15–20 menit), file ISO (`wellos-<tanggal>-x86_64.iso`) beserta `sha256sum.txt` dapat langsung diunduh dari menu **Artifacts** atau **Releases**!
+3. Buat Tag Release untuk memicu pembuatan GitHub Release otomatis:
+   ```bash
+   git tag -a v1.0.0 -m "Release WellOS Linux v1.0.0"
+   git push origin v1.0.0
+   ```
+4. Buka tab **Actions** di repositori GitHub Anda.
+5. Workflow **Build WellOS ISO** akan otomatis berjalan membangun file ISO menggunakan container resmi `archiso`.
+6. Setelah build selesai, file ISO (`wellos-<tanggal>-x86_64.iso`), checksum `sha256sum.txt`, dan screenshot visual akan otomatis dipublish ke halaman **Releases** GitHub!
 
 ---
 

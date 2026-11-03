@@ -1,0 +1,60 @@
+#!/bin/bash
+# Audio Guardian - Anti Suara Hilang & Pelindung Audio ES8336 (WellOS)
+PCI_POWER="/sys/bus/pci/devices/0000:00:0e.0/power/control"
+
+# Cek apakah soundcard terdeteksi saat boot (jika CSE timeout, reload modul)
+if ! aplay -l 2>/dev/null | grep -q "sofessx8336"; then
+    modprobe -r snd_soc_sof_es8336 snd_soc_es8316 snd_sof_pci_intel_apl 2>/dev/null || true
+    sleep 1
+    modprobe snd_soc_es8316 2>/dev/null || true
+    modprobe snd_soc_sof_es8336 2>/dev/null || true
+    modprobe snd_sof_pci_intel_apl 2>/dev/null || true
+    sleep 2
+fi
+
+while true; do
+    if ! aplay -l 2>/dev/null | grep -q "sofessx8336"; then
+        modprobe -r snd_soc_sof_es8336 snd_soc_es8316 snd_sof_pci_intel_apl 2>/dev/null || true
+        sleep 1
+        modprobe snd_soc_es8316 2>/dev/null || true
+        modprobe snd_soc_sof_es8336 2>/dev/null || true
+        modprobe snd_sof_pci_intel_apl 2>/dev/null || true
+        sleep 2
+    fi
+
+    # Cegah PCI Autosuspend
+    if [ -f "$PCI_POWER" ]; then
+        if ! grep -q "^on$" "$PCI_POWER" 2>/dev/null; then
+            echo on > "$PCI_POWER" 2>/dev/null
+        fi
+    fi
+
+    # Deteksi Headphone Jack switching
+    HP_JACK=$(amixer -c sofessx8336 cget name="Headphone Jack" 2>/dev/null | grep -Po "values=\\K\\w+")
+
+    if [ "$HP_JACK" = "on" ]; then
+        if amixer -c sofessx8336 get "Speaker" 2>/dev/null | grep -q "\\[on\\]"; then
+            amixer -c sofessx8336 sset "Speaker" off >/dev/null 2>&1
+        fi
+        if amixer -c sofessx8336 get "Headphone" 2>/dev/null | grep -q "\\[off\\]"; then
+            amixer -c sofessx8336 sset "Headphone" on >/dev/null 2>&1
+        fi
+    else
+        if amixer -c sofessx8336 get "Speaker" 2>/dev/null | grep -q "\\[off\\]"; then
+            amixer -c sofessx8336 sset "Speaker" on >/dev/null 2>&1
+        fi
+        if amixer -c sofessx8336 get "Headphone" 2>/dev/null | grep -q "\\[on\\]"; then
+            amixer -c sofessx8336 sset "Headphone" off >/dev/null 2>&1
+        fi
+    fi
+
+    if ! amixer -c sofessx8336 get "Headphone Mixer" 2>/dev/null | grep -q "Front Left: 11 "; then
+        amixer -c sofessx8336 sset "Headphone Mixer" 100% >/dev/null 2>&1
+    fi
+
+    if amixer -c sofessx8336 get "DAC Mono Mix" 2>/dev/null | grep -q "\\[off\\]"; then
+        amixer -c sofessx8336 sset "DAC Mono Mix" on >/dev/null 2>&1
+    fi
+
+    sleep 3
+done

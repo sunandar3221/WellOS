@@ -1,0 +1,13 @@
+[Unit]
+Description=Audio Guardian - Anti Suara Hilang & Pelindung Audio ES8336 (WellOS)
+After=sound.target
+Wants=sound.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/audio-guardian
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

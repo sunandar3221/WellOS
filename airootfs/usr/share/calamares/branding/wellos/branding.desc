@@ -1,0 +1,30 @@
+---
+componentName:  wellos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 850px,560px
+windowPlacement: center
+
+strings:
+    productName:         "WellOS Linux"
+    shortProductName:    "WellOS"
+    version:             "2026.11"
+    shortVersion:        "2026.11"
+    versionedName:       "WellOS Linux 2026.11 (Rolling)"
+    shortVersionedName:  "WellOS 2026"
+    bootloaderEntryName: "WellOS"
+    productUrl:          "https://github.com/wellkops/WellOS"
+    supportUrl:          "https://github.com/wellkops/WellOS/issues"
+    knownIssuesUrl:      "https://github.com/wellkops/WellOS/issues"
+    releaseNotesUrl:     "https://github.com/wellkops/WellOS"
+
+images:
+    productIcon:         "wellos-logo.png"
+    productLogo:         "wellos-logo.png"
+
+style:
+   Sidebar: "#1e1e2e"
+   SidebarText: "#cdd6f4"
+   SidebarTextSelect: "#89b4fa"
+   SidebarTextHighlight: "#f5c2e7"

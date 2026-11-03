@@ -1,0 +1,12 @@
+[Unit]
+Description=WellOS Live Session Preparation
+Before=sddm.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wellos-liveuser.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

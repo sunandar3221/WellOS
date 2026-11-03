@@ -1,0 +1,28 @@
+#!/bin/bash
+# WellOS First-Boot & User Environment Initializer
+set -e
+
+# Pre-populate Wine registry template
+WINE_REG="/etc/skel/.wine_perf.reg"
+cat << 'EOF' > "$WINE_REG"
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Wine\Direct3D]
+"csmt"=dword:00000001
+"VideoMemorySize"="2048"
+"StrictDrawOrdering"="disabled"
+"AlwaysOffscreen"="enabled"
+"CheckFloatConstants"="disabled"
+
+[HKEY_CURRENT_USER\Software\Wine\DirectInput]
+"MouseWarpOverride"="enable"
+EOF
+
+# Enable critical services
+systemctl enable audio-guardian.service || true
+systemctl enable cpupower.service || true
+systemctl enable NetworkManager.service || true
+systemctl enable sddm.service || true
+systemctl enable bluetooth.service || true
+
+echo "✔ WellOS system initialization completed."

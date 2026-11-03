@@ -1,0 +1,11 @@
+[KDE]
+LookAndFeelPackage=com.github.vinceliuice.ChromeOS-dark
+ShowDeleteCommand=true
+
+[Icons]
+Theme=breeze-dark
+
+[General]
+ColorScheme=ChromeOSDark
+Name=ChromeOS Dark
+widgetStyle=Breeze

@@ -22,7 +22,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
           df -h
 
-      - name: Build WellOS ISO using Archiso Container
+      - name: Build and Compress WellOS ISO
         run: |
           docker run --privileged --rm -v "${{ github.workspace }}:/workspace" -w /workspace archlinux:base-devel bash -c '
             set -e
@@ -33,23 +33,44 @@ jobs:
             # Enable multilib in builder environment
             sed -i "/\[multilib\]/,/Include/ s/^#//" /etc/pacman.conf
             
-            echo "==> Updating package databases & installing archiso..."
-            pacman -Syu --needed --noconfirm archiso git pacman-contrib dosfstools mtools squashfs-tools erofs-utils
+            echo "==> Updating package databases & installing archiso, 7zip, xz..."
+            pacman -Syu --needed --noconfirm archiso git pacman-contrib dosfstools mtools squashfs-tools erofs-utils p7zip xz
             
             echo "==> Building WellOS ISO with mkarchiso..."
             mkdir -p /tmp/archiso-work out
             mkarchiso -v -w /tmp/archiso-work -o out .
             
-            echo "==> Calculating Checksums..."
+            echo "==> Calculating Checksums for RAW ISO..."
             cd out
             sha256sum *.iso > sha256sum.txt
             cat sha256sum.txt
+            
+            echo "==> Compressing ISO to ultra-small size using 7-Zip (LZMA2 Ultra)..."
+            for iso in *.iso; do
+              echo "Compressing $iso -> ${iso%.iso}.7z ..."
+              7z a -mx=9 -ms=on -mf=on -mmt=on "${iso%.iso}.7z" "$iso"
+            done
+            
+            echo "==> Final Checksums & File Sizes..."
+            sha256sum *.7z >> sha256sum.txt
+            ls -lh
+            cat sha256sum.txt
           '
 
-      - name: Upload ISO Artifact
+      - name: Upload Ultra-Compressed ISO (.7z)
         uses: actions/upload-artifact@v4
         with:
-          name: WellOS-ISO
+          name: WellOS-ISO-UltraCompressed
+          path: |
+            out/*.7z
+            out/sha256sum.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Raw ISO (.iso)
+        uses: actions/upload-artifact@v4
+        with:
+          name: WellOS-ISO-Raw
           path: |
             out/*.iso
             out/sha256sum.txt
@@ -63,12 +84,19 @@ jobs:
           name: "WellOS Linux Release ${{ github.ref_name }}"
           files: |
             out/*.iso
+            out/*.7z
             out/sha256sum.txt
             docs/screenshots/*.png
           body: |
             # 🌌 WellOS Linux (${{ github.ref_name }})
             
-            Distribusi Linux Plug-and-Play berbasis Arch Linux yang dioptimasi khusus untuk performa tinggi, gaming dengan Wine, dan stabilitas hardware laptop (ES8336 Audio Guardian, CPU Performance Governor, KDE Plasma 6).
+            Distribusi Linux Plug-and-Play berbasis Arch Linux yang dioptimasi khusus untuk performa tinggi, gaming dengan Wine, dan stabilitas hardware laptop (ES8336 Audio Guardian, CPU Performance Governor, KDE Plasma 6 Breeze Dark).
+
+            ---
+
+            ## 📦 Opsi Download
+            - **`wellos-*.iso`**: File ISO standar siap pakai (bisa langsung di-copy ke flashdisk Ventoy atau di-flash dengan Rufus / BalenaEtcher).
+            - **`wellos-*.7z`**: Versi terkompresi ultra-kecil (ekstrak menggunakan 7-Zip atau `7z x` untuk mendapatkan file `.iso`).
 
             ---
 
@@ -82,13 +110,13 @@ jobs:
 
             ---
 
-            ## ⚡ Fitur Utama
+            ## ⚡ Fitur Utama & Perbaikan
+            - 🛡️ **Fix Booting / Ventoy / Low RAM:** Opsi default `copytoram=n` mencegah crash OOM dan kegagalan mount loop device pada laptop dengan RAM terbatas.
+            - 🗜️ **Ultra-Compression XZ & 7z:** Rootfs dikompresi dengan XZ BCJ x86 filter 1MB dict dan stripping xattr untuk ukuran ISO minimal.
             - 🎮 **Pre-configured Wine & DXVK:** Langsung main game `.exe` tanpa setting manual.
-            - 🛡️ **Audio Guardian Daemon:** Menangani bug audio Everest ES8336 & CSE timeout otomatis.
-            - 🔊 **PipeWire 1024 Quantum:** Latensi suara ultra rendah tanpa bebankan CPU.
-            - 🚀 **CPU Performance Governor:** Mengunci clock frekuensi maksimal 2.69+ GHz.
-            - ⌨️ **Touchpad DWT Disabled:** Bermain game dengan tombol WASD sambil mengarahkan mouse/touchpad tanpa lag freeze.
-            - 💻 **KDE Plasma 6 Wayland:** Tampilan modern, responsif, dan clean dark theme.
+            - 🔊 **Audio Guardian Daemon:** Menangani bug audio Everest ES8336 & CSE timeout otomatis secara efisien tanpa beban CPU.
+            - 🚀 **CPU Performance Governor:** Mengunci clock frekuensi maksimal untuk pengalaman responsif.
+            - 💻 **KDE Plasma 6 Breeze Dark:** Tampilan modern, responsif, dan clean dark theme bawaan.
 
             ---
 

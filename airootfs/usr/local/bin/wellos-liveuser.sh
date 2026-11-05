@@ -2,6 +2,12 @@
 # WellOS Live User Creator & Session Prep
 set -e
 
+# Run WellOS initializer if present
+if [ -x /usr/local/bin/wellos-init ]; then
+    /usr/local/bin/wellos-init || true
+fi
+
+# Create liveuser if not already created
 if ! id -u liveuser >/dev/null 2>&1; then
     useradd -m -G wheel,audio,video,storage,optical,network,input,power -s /bin/zsh liveuser
     passwd -d liveuser || true
@@ -13,5 +19,26 @@ if ! id -u liveuser >/dev/null 2>&1; then
     chown -R liveuser:liveuser /home/liveuser
 fi
 
-# Enable necessary desktop services
-systemctl start sddm.service || true
+# Ensure Calamares unpackfs source points to whichever path exists
+AIROOTFS_SRC=""
+for path in \
+    /run/archiso/bootmnt/wellos/x86_64/airootfs.sfs \
+    /run/archiso/copytoram/wellos/x86_64/airootfs.sfs \
+    /run/archiso/bootmnt/arch/x86_64/airootfs.sfs \
+    /run/archiso/copytoram/arch/x86_64/airootfs.sfs; do
+    if [ -f "$path" ]; then
+        AIROOTFS_SRC="$path"
+        break
+    fi
+done
+
+if [ -n "$AIROOTFS_SRC" ]; then
+    mkdir -p /etc/calamares/modules
+    cat << EOF > /etc/calamares/modules/unpackfs.conf
+---
+unpack:
+    -   source: "$AIROOTFS_SRC"
+        sourcefs: "squashfs"
+        destination: ""
+EOF
+fi

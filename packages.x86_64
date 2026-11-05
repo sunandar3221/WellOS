@@ -19,7 +19,6 @@ erofs-utils
 base
 base-devel
 linux
-linux-headers
 linux-firmware
 intel-ucode
 amd-ucode

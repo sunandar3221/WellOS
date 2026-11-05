@@ -27,7 +27,15 @@ echo "==> Menghitung Checksum SHA256..."
 cd "$OUT_DIR"
 sha256sum *.iso > sha256sum.txt
 
+if command -v 7z >/dev/null 2>&1; then
+    echo "==> Mengompresi ISO dengan 7-Zip (Ultra LZMA2)..."
+    for iso in *.iso; do
+        7z a -mx=9 -ms=on -mf=on -mmt=on "${iso%.iso}.7z" "$iso"
+    done
+    sha256sum *.7z >> sha256sum.txt
+fi
+
 echo "=========================================="
 echo "✔ Pembuatan ISO WellOS Selesai!"
-echo "  Lokasi ISO: $OUT_DIR/"
+echo "  Lokasi File: $OUT_DIR/"
 echo "=========================================="

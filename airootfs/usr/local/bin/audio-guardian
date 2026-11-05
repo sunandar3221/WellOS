@@ -1,8 +1,17 @@
 #!/bin/bash
 # Audio Guardian - Anti Suara Hilang & Pelindung Audio ES8336 (WellOS)
-PCI_POWER="/sys/bus/pci/devices/0000:00:0e.0/power/control"
 
-# Cek apakah soundcard terdeteksi saat boot (jika CSE timeout, reload modul)
+# Check if ESSX8336 hardware exists on this machine
+if ! grep -qi "ESSX8336" /sys/bus/acpi/devices/*/hid 2>/dev/null; then
+    # Clean exit if the machine does not have an Everest ES8336 codec
+    echo "Audio Guardian: Device does not have ESSX8336 codec. Exiting."
+    exit 0
+fi
+
+PCI_POWER="/sys/bus/pci/devices/0000:00:0e.0/power/control"
+RELOAD_COUNT=0
+
+# Initial module reload if soundcard not detected yet
 if ! aplay -l 2>/dev/null | grep -q "sofessx8336"; then
     modprobe -r snd_soc_sof_es8336 snd_soc_es8316 snd_sof_pci_intel_apl 2>/dev/null || true
     sleep 1
@@ -14,12 +23,19 @@ fi
 
 while true; do
     if ! aplay -l 2>/dev/null | grep -q "sofessx8336"; then
-        modprobe -r snd_soc_sof_es8336 snd_soc_es8316 snd_sof_pci_intel_apl 2>/dev/null || true
-        sleep 1
-        modprobe snd_soc_es8316 2>/dev/null || true
-        modprobe snd_soc_sof_es8336 2>/dev/null || true
-        modprobe snd_sof_pci_intel_apl 2>/dev/null || true
-        sleep 2
+        if [ "$RELOAD_COUNT" -lt 5 ]; then
+            modprobe -r snd_soc_sof_es8336 snd_soc_es8316 snd_sof_pci_intel_apl 2>/dev/null || true
+            sleep 1
+            modprobe snd_soc_es8316 2>/dev/null || true
+            modprobe snd_soc_sof_es8336 2>/dev/null || true
+            modprobe snd_sof_pci_intel_apl 2>/dev/null || true
+            RELOAD_COUNT=$((RELOAD_COUNT + 1))
+            sleep 3
+        else
+            sleep 30
+        fi
+    else
+        RELOAD_COUNT=0
     fi
 
     # Cegah PCI Autosuspend

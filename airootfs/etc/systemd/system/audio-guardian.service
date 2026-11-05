@@ -6,8 +6,8 @@ Wants=sound.target
 [Service]
 Type=simple
 ExecStart=/usr/local/bin/audio-guardian
-Restart=always
-RestartSec=3
+Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
